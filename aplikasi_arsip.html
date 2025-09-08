@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Arsip KPU Kab. Majalengka</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+
+<div class="container bg-white shadow-xl rounded-2xl p-8 mb-8">
+    <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Aplikasi Arsip KPU Kab. Majalengka</h1>
+    <p class="text-center text-gray-500 mb-8">Kelola arsip fasilitatif dan substantif secara digital.</p>
+
+    <!-- Formulir Tambah Arsip -->
+    <div class="mb-10 p-6 bg-gray-50 rounded-lg border border-gray-200">
+        <h2 class="text-2xl font-semibold mb-4 text-gray-700">Tambah Arsip Baru</h2>
+        <form id="arsipForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div>
+                <label for="judulArsip" class="block text-sm font-medium text-gray-700 mb-1">Judul Arsip</label>
+                <input type="text" id="judulArsip" class="form-input" placeholder="Masukkan judul arsip" required>
+            </div>
+            <div>
+                <label for="kategori" class="block text-sm font-medium text-gray-700 mb-1">Kategori Utama</label>
+                <select id="kategori" class="form-select" required>
+                    <option value="" disabled selected>Pilih Kategori</option>
+                    <option value="Fasilitatif">Fasilitatif</option>
+                    <option value="Substantif">Substantif</option>
+                </select>
+            </div>
+            <div>
+                <label for="jenisArsip" class="block text-sm font-medium text-gray-700 mb-1">Jenis Arsip</label>
+                <select id="jenisArsip" class="form-select" required disabled>
+                    <option value="" disabled selected>Pilih Jenis Arsip</option>
+                </select>
+            </div>
+            <div id="tahapanPemiluContainer" class="hidden">
+                <label for="tahapanPemilu" class="block text-sm font-medium text-gray-700 mb-1">Tahapan Pemilu</label>
+                <select id="tahapanPemilu" class="form-select">
+                    <option value="" disabled selected>Pilih Tahapan</option>
+                    <option value="Perencanaan">Perencanaan</option>
+                    <option value="Pendaftaran">Pendaftaran</option>
+                    <option value="Verifikasi">Verifikasi</option>
+                    <option value="Penghitungan Suara">Penghitungan Suara</option>
+                    <option value="Sengketa">Sengketa</option>
+                </select>
+            </div>
+            <div>
+                <label for="lokasiPenyimpanan" class="block text-sm font-medium text-gray-700 mb-1">Lokasi Penyimpanan</label>
+                <input type="text" id="lokasiPenyimpanan" class="form-input" placeholder="Contoh: Rak C-10 atau Folder/2024" required>
+            </div>
+            <div class="md:col-span-2 lg:col-span-3 flex justify-center mt-4">
+                <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+                    <span id="submitButtonText">Simpan Arsip</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Dashboard dan Indeks Arsip -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Dashboard Jumlah -->
+        <div class="col-span-1 p-6 bg-blue-100 rounded-lg border border-blue-200 shadow-sm">
+            <h3 class="text-xl font-semibold mb-2 text-blue-800">Total Arsip Fasilitatif</h3>
+            <p id="totalFasilitatif" class="text-4xl font-bold text-blue-600">0</p>
+        </div>
+        <div class="col-span-1 p-6 bg-green-100 rounded-lg border border-green-200 shadow-sm">
+            <h3 class="text-xl font-semibold mb-2 text-green-800">Total Arsip Substantif</h3>
+            <p id="totalSubstantif" class="text-4xl font-bold text-green-600">0</p>
+        </div>
+        <div class="col-span-1 p-6 bg-purple-100 rounded-lg border border-purple-200 shadow-sm">
+            <h3 class="text-xl font-semibold mb-2 text-purple-800">Total Keseluruhan</h3>
+            <p id="totalKeseluruhan" class="text-4xl font-bold text-purple-600">0</p>
+        </div>
+    </div>
+    
+    <!-- Indeks Arsip -->
+    <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-lg">
+        <h2 class="text-2xl font-semibold mb-4 text-gray-700">Daftar Arsip</h2>
+        <div class="overflow-x-auto rounded-lg">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="arsipTableBody" class="bg-white divide-y divide-gray-200">
+                    <!-- Data arsip akan dimuat di sini secara dinamis -->
+                </tbody>
+            </table>
+            <div id="noDataMessage" class="py-4 text-center text-gray-500 hidden">Belum ada arsip yang ditambahkan.</div>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc, updateDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Setel tingkat log untuk debugging
+    setLogLevel('Debug');
+
+    // Variabel global dari lingkungan Canvas (JANGAN diubah)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+    const authToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db;
+    let auth;
+    let userId;
+    let arsipCollectionRef;
+
+    // Data master untuk validasi data bertingkat
+    const jenisArsipData = {
+        Fasilitatif: ["Keuangan & Anggaran", "Kepegawaian & SDM", "Surat Masuk & Keluar", "Sarana & Prasarana", "Hukum & Perundang-undangan", "Organisasi & Tata Laksana"],
+        Substantif: ["Tahapan Pemilu", "Data Pemilih", "Logistik Pemilu", "Hasil Pemilu", "Sengketa Pemilu", "Rekapitulasi Suara"]
+    };
+
+    // Referensi elemen DOM
+    const kategoriSelect = document.getElementById('kategori');
+    const jenisArsipSelect = document.getElementById('jenisArsip');
+    const tahapanPemiluContainer = document.getElementById('tahapanPemiluContainer');
+    const tahapanPemiluSelect = document.getElementById('tahapanPemilu');
+    const arsipForm = document.getElementById('arsipForm');
+    const arsipTableBody = document.getElementById('arsipTableBody');
+    const noDataMessage = document.getElementById('noDataMessage');
+    const totalFasilitatif = document.getElementById('totalFasilitatif');
+    const totalSubstantif = document.getElementById('totalSubstantif');
+    const totalKeseluruhan = document.getElementById('totalKeseluruhan');
+    const submitButton = document.getElementById('arsipForm').querySelector('button[type="submit"]');
+
+    // Fungsi untuk inisialisasi Firebase dan otentikasi
+    async function initializeFirebase() {
+        if (!Object.keys(firebaseConfig).length) {
+            console.error("Firebase config is missing.");
+            return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Path koleksi untuk data arsip
+        arsipCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/arsip_kpu`);
+
+        try {
+            if (authToken) {
+                await signInWithCustomToken(auth, authToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            userId = auth.currentUser.uid;
+            console.log("Firebase authenticated successfully. User ID:", userId);
+            
+            // Perbarui path koleksi setelah mendapatkan userId
+            arsipCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/arsip_kpu`);
+
+            // Panggil fungsi utama untuk menampilkan data
+            setupRealtimeListener();
+
+        } catch (error) {
+            console.error("Authentication failed:", error);
+        }
+    }
+
+    // Fungsi untuk memperbarui pilihan "Jenis Arsip"
+    function updateJenisArsipOptions() {
+        const selectedKategori = kategoriSelect.value;
+        const jenisOptions = jenisArsipData[selectedKategori] || [];
+        
+        // Hapus opsi lama
+        jenisArsipSelect.innerHTML = '<option value="" disabled selected>Pilih Jenis Arsip</option>';
+        jenisArsipSelect.disabled = !selectedKategori;
+
+        // Tambahkan opsi baru
+        jenisOptions.forEach(jenis => {
+            const option = document.createElement('option');
+            option.value = jenis;
+            option.textContent = jenis;
+            jenisArsipSelect.appendChild(option);
+        });
+
+        // Tampilkan/sembunyikan kolom Tahapan Pemilu
+        if (selectedKategori === 'Substantif') {
+            tahapanPemiluContainer.classList.remove('hidden');
+            tahapanPemiluSelect.setAttribute('required', 'true');
+        } else {
+            tahapanPemiluContainer.classList.add('hidden');
+            tahapanPemiluSelect.removeAttribute('required');
+        }
+    }
+
+    // Fungsi untuk menambahkan atau memperbarui arsip
+    async function addOrUpdateArsip(e) {
+        e.preventDefault();
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menyimpan...';
+
+        const data = {
+            judulArsip: document.getElementById('judulArsip').value,
+            kategori: kategoriSelect.value,
+            jenisArsip: jenisArsipSelect.value,
+            lokasiPenyimpanan: document.getElementById('lokasiPenyimpanan').value,
+            tanggalDibuat: new Date(),
+        };
+
+        if (data.kategori === 'Substantif') {
+            data.tahapanPemilu = tahapanPemiluSelect.value;
+        }
+
+        try {
+            await addDoc(arsipCollectionRef, data);
+            arsipForm.reset();
+            updateJenisArsipOptions(); // Reset dropdown
+            console.log("Arsip berhasil disimpan:", data);
+        } catch (error) {
+            console.error("Error saat menyimpan arsip:", error);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Simpan Arsip';
+        }
+    }
+
+    // Fungsi untuk menghapus arsip
+    async function deleteArsip(docId) {
+        if (window.confirm("Apakah Anda yakin ingin menghapus arsip ini?")) {
+            try {
+                const docRef = doc(db, `artifacts/${appId}/users/${userId}/arsip_kpu/${docId}`);
+                await deleteDoc(docRef);
+                console.log("Arsip berhasil dihapus:", docId);
+            } catch (error) {
+                console.error("Error saat menghapus arsip:", error);
+            }
+        }
+    }
+
+    // Fungsi untuk menampilkan data arsip di tabel dan memperbarui dashboard
+    function displayArsip(arsipList) {
+        arsipTableBody.innerHTML = '';
+        if (arsipList.length === 0) {
+            noDataMessage.classList.remove('hidden');
+            totalFasilitatif.textContent = 0;
+            totalSubstantif.textContent = 0;
+            totalKeseluruhan.textContent = 0;
+            return;
+        }
+
+        noDataMessage.classList.add('hidden');
+
+        let countFasilitatif = 0;
+        let countSubstantif = 0;
+
+        arsipList.forEach(arsip => {
+            if (arsip.kategori === 'Fasilitatif') {
+                countFasilitatif++;
+            } else if (arsip.kategori === 'Substantif') {
+                countSubstantif++;
+            }
+
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50';
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${arsip.judulArsip}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${arsip.kategori}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${arsip.jenisArsip}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${arsip.lokasiPenyimpanan}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button class="text-red-600 hover:text-red-900" onclick="window.deleteArsip('${arsip.id}')">Hapus</button>
+                </td>
+            `;
+            arsipTableBody.appendChild(row);
+        });
+
+        // Perbarui dashboard
+        totalFasilitatif.textContent = countFasilitatif;
+        totalSubstantif.textContent = countSubstantif;
+        totalKeseluruhan.textContent = arsipList.length;
+    }
+
+    // Setup listener real-time dengan onSnapshot
+    function setupRealtimeListener() {
+        const q = query(arsipCollectionRef, orderBy('tanggalDibuat', 'desc'));
+        onSnapshot(q, (snapshot) => {
+            const arsipList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            displayArsip(arsipList);
+        }, (error) => {
+            console.error("Error fetching data:", error);
+        });
+    }
+
+    // Event listener untuk Validasi Data Bertingkat
+    kategoriSelect.addEventListener('change', updateJenisArsipOptions);
+    
+    // Event listener untuk form
+    arsipForm.addEventListener('submit', addOrUpdateArsip);
+    
+    // Tambahkan fungsi ke global scope agar bisa dipanggil dari HTML
+    window.deleteArsip = deleteArsip;
+
+    // Inisialisasi aplikasi saat halaman dimuat
+    window.addEventListener('load', initializeFirebase);
+</script>
+
+</body>
+</html>
